@@ -19,11 +19,14 @@ public sealed class EndpointTests(HandoverAppFactory factory)
     }
 
     [Fact]
-    public async Task Feature_documents_the_initial_unfinished_state()
+    public async Task Feature_returns_completed_status()
     {
         var response = await client.PostAsync("/api/feature", content: null);
+        var payload = await response.Content.ReadFromJsonAsync<FeatureResponse>();
 
-        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("completed", payload?.Status);
+        Assert.Equal("The unfinished feature is now implemented.", payload?.Message);
     }
 
     [Fact]
@@ -36,4 +39,6 @@ public sealed class EndpointTests(HandoverAppFactory factory)
     }
 
     private sealed record HealthResponse(string Status);
+
+    private sealed record FeatureResponse(string Status, string Message);
 }
